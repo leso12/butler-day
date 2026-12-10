@@ -19,6 +19,7 @@ function drawHeld(g,x,y,k,sip,f,fr,t){const R=(c,a,b,w,h)=>{g.fillStyle=c;g.fill
   if(k==='cake'){R('#f6ece0',x-1,by-2,3,2);R('#e8a0b4',x-1,by-3,3,1);R('#c84a5a',x,by-4,1,1);return;}
   if(k==='berry'){R('#b0304a',x-1,by-2,2,2);R('#e86a7a',x-1,by-2,1,1);R('#4a8a3a',x,by-3,1,1);return;}
   if(k==='herb'){R('#5a9a4a',x-1,by-3,1,3);R('#7aba5a',x,by-4,1,4);return;}
+  if(k==='chestnut'){R('#e8dcc4',x-1,by-2,3,2);R('#c8b898',x-1,by-1,3,1);R('#7a4a2a',x-1,by-3,1,1);R('#9a5a32',x,by-4,1,2);R('#7a4a2a',x+1,by-3,1,1);if(!sip&&Math.random()<.015)STEAM.push({x:x,y:by-5,t:0,s:1});return;}
   if(k==='skewer'){R('#a8845a',x,by-5,1,5);R('#a85a3a',x-1,by-4,3,1);R('#c87a4a',x-1,by-2,3,1);return;}
   /* 빵 */R('#b8783a',x-2,by-2,4,2);R('#e0a860',x-2,by-3,4,1);R('#f0c88a',x-1,by-3,2,1);}
 function heldFX(g,sx,sy,d,sd,t,e){const sp=e&&e.sp;if(!sp||!sp.hand)return false;const k=itemOf(e),sip=sp.armp==='am';
@@ -52,3 +53,13 @@ setInterval(()=>{try{if(!S||!npcs)return;for(const n of npcs){if(n.scene||n.hidd
 /* 서 있는 자리가 가구·노점 밑이 되어 버렸으면(꾸미기·지도 수정 뒤에도) 가장 가까운 빈칸에 선다 */
 {const _ar=arrive;arrive=function(n){_ar(n);try{if(['sit','tea','write','sleep','bed'].includes(n.pose)||n.hidden)return;const a=AREAS[n.area];if(!a)return;const [x,y]=tileOf(n);if(!solidIn(a,x,y))return;
   for(let r=1;r<=3;r++)for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const X=x+dx*r,Y=y+dy*r;if(!solidIn(a,X,Y)&&!doorAt(a,X,Y)){n.x=X*T+8;n.y=Y*T+14;return;}}}catch(e){}};}
+
+/* 걸으며 먹는 데이트(손잡기 대신 둘 다 군것질) · 식당·연회 장면(잔이나 케이크를 든다) */
+const DATE_ITEM={'kairan:walk':'chestnut','roewen:snack':'skewer','marta:shop':'bread','brant:market':'pie'};
+const STORY_ITEM={mbday:'beer',jealous:'wine',party:'wine',post_tim_birthday:'cake'};
+let EAT_DK=null,EAT_SIT=null;
+{const _rd=runDate;runDate=function(id){EAT_DK=id+':'+(S.appt&&S.appt.k);return _rd.apply(this,arguments);};}
+for(const e of STORY){const it=STORY_ITEM[e.id];if(!it||typeof e.run!=='function')continue;const r=e.run;e.run=function(){EAT_SIT=it;return r.apply(this,arguments);};}
+{const _adp=applyDatePose;applyDatePose=function(){const dk=EAT_DK,si=EAT_SIT;EAT_DK=null;EAT_SIT=null;const hid=SCENE&&SCENE.hold;_adp();if(!SCENE)return;
+  if(dk&&DATE_ITEM[dk]&&SCENE.hold){const n=npcs.find(m=>m.id===SCENE.hold);SCENE.hold=null;SCENE.item=DATE_ITEM[dk];P.pose='drink';SCENE.drinkers=[];if(n){n.pose='drink';SCENE.drinkers.push(n);}return;}
+  if(si){SCENE.item=si;SCENE.drinkers=SCENE.drinkers||[];if(!P.pose||P.pose==='stand')P.pose='drink';for(const id of SCENE.cast||[]){const n=npcs.find(m=>m.id===id);if(n&&(n.pose==='stand'||!n.pose)){n.pose='drink';SCENE.drinkers.push(n);}}}};}
