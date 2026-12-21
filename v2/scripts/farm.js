@@ -322,7 +322,7 @@ function farmEnts(ents,cx,cy,t){const now=performance.now(),f=S.farm;
   if(f){for(const [x,y] of plotsOf(S.area)){const p=f.pl[PK(S.area,x,y)];if(!p)continue;const sx=x*T-1,sy=y*T-15;if(sx-cx<-18||sy-cy<-32||sx-cx>VW||sy-cy>VH)continue;
       const st=stageOf(p),cv=cropCv(p.c,st,(x*7+y*3)%4);ents.push({y:y*T+11,obj:{c:cv,px:sx,py:sy}});
       if(st===4&&Math.floor(t/500+x*1.7+y)%7===0)ents.push({y:y*T+12,obj:{c:SPARK,px:x*T+11+(x%2)*3,py:y*T-2}});}}
-  if(S.area==='castle'&&(f||S.day>=3)){ents.push({y:BIN.y*T+15,obj:{c:binCv(),px:BIN.x*T-1,py:BIN.y*T-6}});
+  if(S.area==='castle'){ents.push({y:BIN.y*T+15,obj:{c:binCv(),px:BIN.x*T-1,py:BIN.y*T-6}});
     if(f&&f.hens){ents.push({y:(COOP.y+2)*T-1,obj:{c:coopCv(),px:COOP.x*T-1,py:COOP.y*T-12}});ents.push({y:TROUGH.y*T+14,obj:{c:troughCv(f.fed===S.day),px:TROUGH.x*T,py:TROUGH.y*T+4}});
       for(const h of HENS){const fr=h.mode==='walk'?(Math.floor(h.anim*8)%2?'w1':'w2'):h.mode==='peck'&&Math.floor(h.anim*2.2)%3===0?'peck':'s';let cv=henCv(h.i%2?'b':'w',fr);
         if(h.dir===2){const k='f'+h.i%2+fr;cv=HENCV[k]||(HENCV[k]=flipCv(cv));}
