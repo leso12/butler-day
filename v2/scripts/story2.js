@@ -7,7 +7,7 @@ add({day:12,id:'count',title:'숫자를 세는 법',ch:'9장',loc:['office'],fro
     R_('(명령이 아니라 질문이었다.)'),M('s','고아라면…… 갈 곳이 없는 거잖아요. 성에서 받아 줄 수는 없습니까? 밖으로 내보내면 또 굶을 텐데요.'),
     K_('n','여덟 살짜리를 부려먹자는 건 아니겠지.'),M('n','아직 어리니까, 당장 일을 시키는 게 아니라 글이나 셈을 가르치면 어떨까요. 몇 년 뒤엔 제대로 된 일손이 될 거예요.'),
     R_('말하면서 깨달았다. 글과 셈을 배우고 제 자리를 지키는 것. 오라비가 허락하지 않았던, 내가 원했던 것이기도 했다.'),K_('n','좋아. 네가 맡아.'),
-    R_('— 그날 오후, 방문 틈으로 작은 갈색 머리가 쑥 들어왔다. 팀의 손에서 사과 두 알이 데구르르 굴렀다.'),
+    R_('— 그날 오후, 방문 틈으로 작은 금빛 머리가 쑥 들어왔다. 팀의 손에서 사과 두 알이 데구르르 굴렀다.'),
     TI('s','에, 에렌 형…… 다리, 잘린 거예요?'),M('h','안 잘렸어, 바보야. 다친 데 나무로 고정해 놓은 거야. 이리 와, 사과 같이 먹자. 그리고 내일부터는 숫자 공부다.'),
     {fn:()=>{addPtsQ('kairan',20);addPtsQ('tim',30);S.f.timTeach=1;}}]});
 add({day:16,id:'rainpapers',title:'빗소리 속의 서류',ch:'13장',loc:['myroom'],from:13,to:18,need:()=>S.story.garden==='done',
@@ -77,4 +77,10 @@ add({day:55,id:'borrowedcoat',title:'빌려간 외투 · 비효율적인 마음'
     K_('n','사과할 필요 없어, 에레나. 이제 마저 먹지. 음식이 식겠다.'),{fn:()=>{addPtsQ('kairan',45);S.rep=Math.min(100,S.rep+2);}}]});
 /* 결말의 날: 예전 버전에 있던 112일 이벤트가 빠져 엔딩이 열리지 않던 것 복구 */
 add({day:112,id:'final',title:'결말의 날 (오리지널)',orig:1,loc:['office'],from:20,to:23.9,pre:()=>[E_('n','부집사님, 오늘 저녁 8시에 집무실로 오시랍니다. 남부의 일에 대해 결론을 내리시겠다고요.')],run:()=>endingScene(),miss:()=>{endingScene(true);return null;}});
+/* 로웬과 연인이면 결말은 훈련장에서 */
+{const e=STORY.find(x=>x.id==='final'),rw=()=>typeof S!=='undefined'&&S&&S.partner==='roewen',pre=e.pre;
+  Object.defineProperty(e,'loc',{get:()=>rw()?['training']:['office'],enumerable:true});
+  e.hint='';Object.defineProperty(e,'hint',{get:()=>rw()?'저녁 8시, 기사단 훈련장':'저녁 8시, 집무실',enumerable:true});
+  e.pre=()=>rw()?[E_('n','부집사님, 로웬 경이 오늘 저녁 8시에 훈련장으로 와 달라더군요. 남부의 일은 전하께서 결론을 내리셨답니다.')]:pre();
+  Object.defineProperty(STORY_SCHED,'final',{get:()=>rw()?{roewen:[19.5,'training','r_train',23.9]}:{kairan:[19.5,'office','k_desk',23.9]},enumerable:true});}
 })();

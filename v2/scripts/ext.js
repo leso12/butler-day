@@ -12,7 +12,19 @@ function xcond(c,noTime){if(!c)return true;const d=dateOf(S.day),hr=S.min/60,tm=
   if(c.tim&&!S.f.tim)return false;
   if(c.farm&&!(S.farm&&S.farm.intro))return false;if(c.fish&&!(S.fishS&&S.fishS.n))return false;if(c.hens&&!(S.farm&&S.farm.hens))return false;
   return true;}
-const xl=(arr,id)=>(arr||[]).map(x=>dl(x,id));
+/* 조건 줄: ["if",조건,[맞을 때],[아닐 때]] · 선택지의 cond — 겪은 일만 떠올리게 (약혼식·결혼식) */
+function memMig(){if(S.f.memv)return;S.f.memv=1;const sn=S.seen||{},st=S.story||{};  /* 기록이 없던 예전 저장: 본 이벤트로 짐작 */
+  if(sn.k2)S.f.blanket=1;if(sn.r4||st.beer==='done')S.f.carried=1;if(((S.talkSeen||{}).roewen||[]).includes('roe_lv_d_blizzard'))S.f.snowback=1;
+  if((S.log||[]).some(l=>/전하의 보호/.test(l.t||'')))S.f.nameday=1;}
+function memIf(c,id){if(!c)return true;memMig();
+  if(c.flag&&!S.f[c.flag])return false;if(c.story&&(S.story||{})[c.story]!=='done')return false;if(c.seen&&!(S.seen||{})[c.seen])return false;
+  if(c.season&&dateOf((((S.rel||{})[id]||{}).wed)||S.day).season!==c.season)return false;
+  if(c.none&&c.none.some(x=>memIf(x,id)))return false;return true;}
+function memLines(arr,id){const out=[];for(const x of arr||[]){
+    if(x[0]==='if')out.push(...memLines(memIf(x[1],id)?x[2]:x[3],id));
+    else if(x[0]==='c'&&x[1].some(o=>o.cond||(o.r||[]).some(y=>y[0]==='if')))out.push(['c',x[1].filter(o=>memIf(o.cond,id)).map(o=>Object.assign({},o,{r:memLines(o.r,id)}))]);
+    else out.push(x);}return out;}
+const xl=(arr,id)=>memLines(arr,id).map(x=>dl(x,id));
 const xpts=e=>once(()=>{for(const [k,v] of Object.entries(e.pts||{}))addPtsQ(k,v);if(e.item&&ITEMS[e.item]){S.inv[e.item]=(S.inv[e.item]||0)+1;toast(`${ITEMS[e.item].n} <i>+1</i>`);}if(e.coin){S.coins+=e.coin;}hud();});
 const okLoc=l=>Array.isArray(l)&&l.length&&l.every(x=>LOC_AREA[x]);
 
@@ -33,8 +45,8 @@ for(const [id,list] of Object.entries(EXT.heart||{})){if(!CH[id])continue;const 
 const XD=[...(EXT.daily||[]),...(EXT.jealous||[]).map(e=>Object.assign({jl:1},e)),...(EXT.evenings||[]).map(e=>Object.assign({jl:1},e))].filter(e=>okLoc(e.loc));
 const XD_BY={};for(const e of XD)XD_BY[e.k]=e;
 /* 아직 소개되지 않은 인물(데미안·팀·세실리아)이 나오는 작은 일은 만난 뒤에만 */
-function xMet(e){if(!e._who)e._who=castOf(null,xl(e.lines||[]));return (!e._who.includes('demian')||!!S.f.demian)&&(!e._who.includes('tim')||!!S.f.tim)&&(!e._who.includes('cecilia')||!!S.f.cecilia);}
-function pickDaily(){S.dseen=S.dseen||{};S.daily={day:S.day,ks:[]};if(S.ending==='home')return;
+function xMet(e){if(!e._who)e._who=castOf(null,xl(e.lines||[]));return !e._who.some(w=>awayTrip(w))&&(!e._who.includes('demian')||!!S.f.demian)&&(!e._who.includes('tim')||!!S.f.tim)&&(!e._who.includes('cecilia')||!!S.f.cecilia);}
+function pickDaily(){memMig();S.dseen=S.dseen||{};S.daily={day:S.day,ks:[]};if(S.ending==='home')return;
   const pool=XD.filter(e=>!e.date&&!S.dseen[e.k]&&xMet(e)&&xcond(e.cond,true)),r=k=>hash(S.day,k,313);
   const dd_=dateOf(S.day),forced=XD.filter(e=>e.date&&e.date[0]===dd_.month&&e.date[1]===dd_.date&&!S.dseen[e.k]&&xMet(e)&&xcond(e.cond,true));
   const sh=a=>a.map((e,i)=>[r(i+1),e]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
@@ -53,7 +65,7 @@ function dailyEntries(){if(!S.daily||S.daily.day!==S.day)return [];return S.dail
 const XLET=EXT.letters||[],XLET_BY={};for(const l of XLET)XLET_BY[l.k]=l;
 const xname=id=>CH[id]?(id==='kairan'?'카이런 아르젠트':id==='roewen'?'로웬':CH[id].name):id;
 function sendLetter(){S.lsent=S.lsent||{};if(S.ending==='home'||hash(S.day,5,71)<.3)return;
-  const el=XLET.filter(l=>!S.lsent[l.k]&&xcond(l.cond,true));if(!el.length)return;
+  const el=XLET.filter(l=>!S.lsent[l.k]&&!awayTrip(l.from)&&xcond(l.cond,true));if(!el.length)return;
   const pri=el.filter(l=>l.cond&&(l.cond.maxDay||l.cond.season)),pool=pri.length?pri:el,l=pool[Math.floor(hash(S.day,6,71)*pool.length)];
   S.lsent[l.k]=S.day;S.mail.unshift({from:xname(l.from),title:l.title,body:l.body,day:S.day,read:false,k:l.k});
   if(l.item&&ITEMS[l.item])S.inv[l.item]=(S.inv[l.item]||0)+1;}
@@ -78,7 +90,7 @@ function chainDay(){S.chainsDone=S.chainsDone||{};const c=S.chain;
   if(c&&c.until<S.day){const d=XCH_BY[c.k];if(d)addMail(xname(d.from),'부탁은 괜찮아요','바빴던 모양이네요. 신경 쓰지 마세요, 다음에 또 부탁할게요.');S.chainsDone[c.k]=-S.day;S.chain=null;}
   if(S.chainOffer&&S.chainOffer.day<S.day-2)S.chainOffer=null;
   if(S.chain||S.chainOffer||S.ending==='home'||hash(S.day,9,41)<.45)return;
-  const el=XCH.filter(c=>!S.chainsDone[c.k]&&xcond(c.cond,true));if(!el.length)return;
+  const el=XCH.filter(c=>!S.chainsDone[c.k]&&!awayTrip(c.from)&&xcond(c.cond,true));if(!el.length)return;
   S.chainOffer={k:el[Math.floor(hash(S.day,10,41)*el.length)].k,day:S.day};}
 function chainAdvance(){S.chainsDone=S.chainsDone||{};const c=S.chain,d=XCH_BY[c.k];c.step++;
   if(c.step>=d.steps.length){const w=d.reward||{};if(w.coin)S.coins+=w.coin;for(const [k,v] of Object.entries(w.pts||{}))addPtsQ(k,v);if(w.rep)S.rep=Math.min(100,S.rep+w.rep);
