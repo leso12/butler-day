@@ -32,9 +32,11 @@ for(const [id,list] of Object.entries(EXT.heart||{})){if(!CH[id])continue;const 
 /* 오늘의 작은 일 · 질투 소동: 아침마다 2~3개 */
 const XD=[...(EXT.daily||[]),...(EXT.jealous||[]).map(e=>Object.assign({jl:1},e)),...(EXT.evenings||[]).map(e=>Object.assign({jl:1},e))].filter(e=>okLoc(e.loc));
 const XD_BY={};for(const e of XD)XD_BY[e.k]=e;
+/* 아직 소개되지 않은 인물(데미안·팀·세실리아)이 나오는 작은 일은 만난 뒤에만 */
+function xMet(e){if(!e._who)e._who=castOf(null,xl(e.lines||[]));return (!e._who.includes('demian')||!!S.f.demian)&&(!e._who.includes('tim')||!!S.f.tim)&&(!e._who.includes('cecilia')||!!S.f.cecilia);}
 function pickDaily(){S.dseen=S.dseen||{};S.daily={day:S.day,ks:[]};if(S.ending==='home')return;
-  const pool=XD.filter(e=>!e.date&&!S.dseen[e.k]&&xcond(e.cond,true)),r=k=>hash(S.day,k,313);
-  const dd_=dateOf(S.day),forced=XD.filter(e=>e.date&&e.date[0]===dd_.month&&e.date[1]===dd_.date&&!S.dseen[e.k]&&xcond(e.cond,true));
+  const pool=XD.filter(e=>!e.date&&!S.dseen[e.k]&&xMet(e)&&xcond(e.cond,true)),r=k=>hash(S.day,k,313);
+  const dd_=dateOf(S.day),forced=XD.filter(e=>e.date&&e.date[0]===dd_.month&&e.date[1]===dd_.date&&!S.dseen[e.k]&&xMet(e)&&xcond(e.cond,true));
   const sh=a=>a.map((e,i)=>[r(i+1),e]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
   const jl=sh(pool.filter(e=>e.jl)),dd=sh(pool.filter(e=>!e.jl)),out=[];
   out.push(...forced.slice(0,2));

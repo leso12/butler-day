@@ -3576,7 +3576,7 @@ const NPC_IDS=['kairan','edmund','brant','roewen','marta','tim','demian','cecili
 const FRIENDS=['kairan','edmund','brant','roewen','marta','tim'];
 const FOLK_IDS=Object.keys(ROSTER),ALL_IDS=[...NPC_IDS,...FOLK_IDS];
 const sprOf=id=>ROSTER[id]?ROSTER[id].spr:id;
-const visible=n=>!n.hidden&&(n.id==='tim'?!!S.f.tim:n.id==='demian'?!!S.f.demian:n.id==='cecilia'?!!(S.f.cecilia&&!S.f.ceciliaGone):true);
+const visible=n=>!n.hidden&&(n.scene?true:n.id==='tim'?!!S.f.tim:n.id==='demian'?!!S.f.demian:n.id==='cecilia'?!!(S.f.cecilia&&!S.f.ceciliaGone):true);
 const npcs=ALL_IDS.map(id=>({id,area:'castle',x:0,y:0,dir:0,cur:'',path:[],dwell:0,frame:0,anim:0,pose:'stand',spot:0,hidden:false}));
 const SAVE='erena-butler-v6';
 const START={area:'servq',x:15,y:RY('servq',17)};
@@ -4028,10 +4028,10 @@ function marker(x,y,t,col){
 function draw(t){
   const a=AREAS[S.area],mw=a.MW*T,mh=a.MH*T;
   ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingEnabled=false;
-  let fx=Q(P.x),fy=Q(P.y)-10;if(SCENE){let k=1;for(const id of SCENE.cast){const n=npcs.find(n=>n.id===id);if(n&&n.area===S.area){fx+=n.x;fy+=n.y-10;k++;}}fx/=k;fy/=k;fy+=VH*.06;
+  let fx=Q(P.x),fy=Q(P.y)-10;if(SCENE){[fx,fy]=stCam();   /* 장면 카메라 (stage.js) */
     SCENE.cx=SCENE.cx==null?fx:SCENE.cx+(fx-SCENE.cx)*.08;SCENE.cy=SCENE.cy==null?fy:SCENE.cy+(fy-SCENE.cy)*.08;fx=SCENE.cx;fy=SCENE.cy;}
   const cx=Q(mw<=VW?(mw-VW)/2:Math.max(0,Math.min(mw-VW,fx-Q(VW/2))));
-  const cy=Q(mh<=VH?(mh-VH)/2:Math.max(0,Math.min(mh-VH,fy-Q(VH/2))));
+  const cy=Q(mh<=VH?(mh-VH)/2:Math.max(0,Math.min(mh-VH+(SCENE?Math.max(0,VH-stView().bot):0),fy-Q(VH/2))));
   CAM.cx=cx;CAM.cy=cy;
   ctx.fillStyle='#120c0d';ctx.fillRect(0,0,VW,VH);
   ctx.drawImage(a.cv,-cx,-cy);
