@@ -8,6 +8,9 @@ const DECO4=[{a:'castle',x:24,y:24,k:'col'},{a:'castle',x:39,y:24,k:'col'},{a:'c
  {a:'castle',x:30,y:18,k:'lampcol'},{a:'castle',x:33,y:18,k:'lampcol'},
  {a:'town',x:3,y:24,b:2},{a:'town',x:6,y:33,b:6},{a:'town',x:46,y:33,b:4},{a:'town',x:33,y:33,b:7}];
 for(const d of DECO4){const a=AREAS[d.a];if(!a||!a.map[d.y])continue;const c=a.map[d.y][d.x];if(!',f'.includes(c)){d.off=1;continue;}a.map[d.y][d.x]=',';if(a.blk)a.blk[d.y*a.MW+d.x]=1;}
+/* 정원 석상: 코드로 그린 임시 그림 대신 같은 세트의 대리석 사자상 */
+for(const o of AREAS.castle.objs)if(o.k==='statue')DECO4.push({a:'castle',x:o.x,y:o.y,k:'lion'});
+{const _do=drawObj;drawObj=function(g,o){if(o.k==='statue'&&M4IMG.m_summer&&M4IMG.m_summer.ok)return;return _do.apply(this,arguments);};}
 /* 꽃덤불이 길·빨래줄·정자·조각상 같은 소품을 가리면 놓지 않음 */
 function bushOK(a,px0,py0,w,h){const X0=Math.floor((px0+4)/T),X1=Math.floor((px0+w-5)/T),Y0=Math.floor((py0+12)/T),Y1=Math.floor((py0+h-4)/T);
   for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){if(!a.map[y]||a.map[y][x]==null)return false;const c=a.map[y][x],f=a.floor&&a.floor[y]&&a.floor[y][x];if(!',fztIg'.includes(c)||(f&&!',fztIg'.includes(f)))return false;}

@@ -2127,7 +2127,7 @@ const OBJTXT={
   washtub:'빨래통에 찬물이 가득하다.',fold:'갠 시트가 차곡차곡 쌓여 있다.',pillar:'대리석 기둥. 연회 날엔 여기에 꽃 화환을 단다.',buffet:'연회용 긴 탁자. 지금은 비어 있다.',
   herbs:'온실 화단. 허브 향이 진하다.',gtable:'햇살이 드는 작은 탁자. 두 사람이 앉기 딱 좋다.',rbed:'로웬의 침대. 의외로 잘 정돈되어 있다.',weapons:'날이 잘 선 검들이 가지런하다.',whet:'숫돌과 기름 천. 기사들의 작업대다.',
   warhorse:'전하의 군마. 검은 털이 윤기 난다. 콧김을 훅 뿜었다.',horse:'순한 눈의 말이 고개를 갸웃했다.',woodpile:'장작 더미. 겨울을 대비해 차곡차곡 쌓여 있다.',basket:'빨래 바구니.',
-  gazebo:'정원 정자. 덩굴장미가 지붕을 타고 오른다.',statue:'선대 대공의 석상. 눈매가 전하와 닮았다.',goods:'양초, 비누, 실, 단추… 없는 게 없다.',hdesk:'하겐의 책상. 금장 펜과 두꺼운 계약서.',safe:'굳게 잠긴 금고.',hledger:'상회 장부. …숫자가 수상하다.',
+  gazebo:'정원 정자. 덩굴장미가 지붕을 타고 오른다.',statue:'선대 대공이 세운 사자 석상. 근엄한 눈매가 어쩐지 전하와 닮았다.',goods:'양초, 비누, 실, 단추… 없는 게 없다.',hdesk:'하겐의 책상. 금장 펜과 두꺼운 계약서.',safe:'굳게 잠긴 금고.',hledger:'상회 장부. …숫자가 수상하다.',
   oven:'벽돌 화덕에서 빵 굽는 냄새가 난다.',mirror:'거울 속 에렌이 어색하게 웃는다.',teaset:'찻잔 세트가 반짝인다.',bar:'반들반들한 원목 바. 맥주잔 자국이 가득하다.',counter:null,
 };
 function objText(o){if(!o||!o.it)return null;const t=OBJTXT[o.it];return t?[R_(t)]:null;}
@@ -3609,10 +3609,12 @@ function saveFlash(t){const el=$('#saveic');el.innerHTML=`<b>✓</b> ${t}`;el.cl
 const AUTON=3,autoKey=i=>`${SAVE}_auto${i}`;
 function autoMorning(){try{for(let i=AUTON;i>1;i--){const v=localStorage.getItem(autoKey(i-1));if(v)localStorage.setItem(autoKey(i),v);}
     localStorage.setItem(autoKey(1),JSON.stringify(Object.assign({},S,{snap:null,savedAt:Date.now(),px:P.x,py:P.y,dir:P.dir})));saveFlash('아침 자동 저장');}catch(e){toast('아침 자동 저장 실패 <i>저장 공간 부족</i>');}}
-function save(){S.px=P.x;S.py=P.y;S.dir=P.dir;lastSaveAt=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){if(!saveWarned){saveWarned=1;try{toast('저장 공간이 부족해 자동 저장에 실패했다 <i>슬롯 정리 필요</i>');}catch(_){}}}}
+/* 이벤트가 도는 동안(SCN)은 저장을 멈춘다: 도중에 창이 닫혀도 시작 직전부터 다시 볼 수 있게 */
+let SCN=0;function evHold(){save();SCN=1;}
+function save(){if(SCN)return;S.px=P.x;S.py=P.y;S.dir=P.dir;lastSaveAt=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S));}catch(e){if(!saveWarned){saveWarned=1;try{toast('저장 공간이 부족해 자동 저장에 실패했다 <i>슬롯 정리 필요</i>');}catch(_){}}}}
 /* 창을 닫거나 앱을 내릴 때 바로 저장 · 조작 상태 초기화 */
-addEventListener('pagehide',()=>{if(S.intro)save();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.intro)save();for(const k in keys)keys[k]=0;pad.x=pad.y=0;}});
+const saveAway=()=>{if(S.intro&&!D&&!busy)save();};addEventListener('pagehide',saveAway);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveAway();for(const k in keys)keys[k]=0;pad.x=pad.y=0;}});
 const hearts=id=>Math.min(10,Math.floor(Math.max(0,S.pts[id]||0)/100));
 const doy=d=>((d-1)%336)+1;
 const isBday=id=>BDAY[id]===doy(S.day);
@@ -3800,7 +3802,7 @@ function drawCueFx(t){if(!CUE.parts.length)return;for(const p of CUE.parts){cons
   ctx.globalAlpha=1;}
 function playScene(m,who,lines,after,opt){
   lines=(lines||[]).filter(Boolean);if(lines[0]&&lines[0].s==='nar'&&/^—.*—$/.test(lines[0].t.trim()))lines=lines.slice(1);
-  const cast=castOf(who,lines),card=$('#card');busy=true;$('#panel').hidden=true;
+  const cast=castOf(who,lines),card=$('#card');SCN=1;busy=true;$('#panel').hidden=true;
   card.innerHTML=`${m.sub?`<div class="cs">${m.sub}</div><div class="ln"></div>`:''}<div class="ct">${m.title}</div>`;card.classList.add('on');
   let go=false;const start=()=>{if(go)return;go=true;card.onclick=null;stageCast(cast);SCENE={cast,emo:null,cx:null,cy:null};applyDatePose();$('#app').classList.add('scene');card.classList.remove('on');
     setTimeout(()=>{busy=false;startDialog(who,lines,after,Object.assign({scene:1},opt||{}));if(D&&lines.some(l=>l&&(l.cue||(l.c&&l.c.some(o=>(o.r||[]).some(x=>x&&x.cue))))))D.cine=1;},420);};
@@ -6078,6 +6080,9 @@ const DECO4=[{a:'castle',x:24,y:24,k:'col'},{a:'castle',x:39,y:24,k:'col'},{a:'c
  {a:'castle',x:30,y:18,k:'lampcol'},{a:'castle',x:33,y:18,k:'lampcol'},
  {a:'town',x:3,y:24,b:2},{a:'town',x:6,y:33,b:6},{a:'town',x:46,y:33,b:4},{a:'town',x:33,y:33,b:7}];
 for(const d of DECO4){const a=AREAS[d.a];if(!a||!a.map[d.y])continue;const c=a.map[d.y][d.x];if(!',f'.includes(c)){d.off=1;continue;}a.map[d.y][d.x]=',';if(a.blk)a.blk[d.y*a.MW+d.x]=1;}
+/* 정원 석상: 코드로 그린 임시 그림 대신 같은 세트의 대리석 사자상 */
+for(const o of AREAS.castle.objs)if(o.k==='statue')DECO4.push({a:'castle',x:o.x,y:o.y,k:'lion'});
+{const _do=drawObj;drawObj=function(g,o){if(o.k==='statue'&&M4IMG.m_summer&&M4IMG.m_summer.ok)return;return _do.apply(this,arguments);};}
 /* 꽃덤불이 길·빨래줄·정자·조각상 같은 소품을 가리면 놓지 않음 */
 function bushOK(a,px0,py0,w,h){const X0=Math.floor((px0+4)/T),X1=Math.floor((px0+w-5)/T),Y0=Math.floor((py0+12)/T),Y1=Math.floor((py0+h-4)/T);
   for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){if(!a.map[y]||a.map[y][x]==null)return false;const c=a.map[y][x],f=a.floor&&a.floor[y]&&a.floor[y][x];if(!',fztIg'.includes(c)||(f&&!',fztIg'.includes(f)))return false;}
@@ -6180,7 +6185,7 @@ function syncPjw(){const pb=document.getElementById('pbox');if(!pb||pb.hidden)re
 {const _sl=showLine;showLine=function(){const r=_sl.apply(this,arguments);try{syncPjw();}catch(e){}return r;};}
 /* 사람들 창·관계 카드 이름에 성 붙이기 */
 {const _tpF=togglePanel;togglePanel=function(){const r=_tpF.apply(this,arguments);const p=document.getElementById('panel');if(p&&!p.hidden){for(const nm of p.querySelectorAll('.rel .nm,.soc .nm')){for(const t of nm.childNodes){if(t.nodeType!==3)continue;const v=t.textContent.trim();const id=Object.keys(FULLNAME).find(k=>CH[k]&&CH[k].name===v);if(id&&id!=='erena')t.textContent=FULLNAME[id];}}}return r;};}
-/* 메뉴 개선: 탭 10개를 한 줄로(옆으로 밀기), 위에 고정 · 지금 탭 이름 표시 · 내용 칸 넓게 · 메뉴 열면 조이스틱 줄 숨겨 화면을 크게 */
+/* 메뉴 개선: 탭 10개가 한눈에(좁으면 두 줄), 위에 고정 · 지금 탭 이름 표시 · 내용 칸 넓게 · 메뉴 열면 조이스틱 줄 숨겨 화면을 크게 */
 (function(){const st=document.createElement('style');st.textContent=`
 #panel.menuv2{padding-top:0!important}
 #panel.menuv2 h2{position:sticky;top:0;z-index:5;background:#f4ead8;margin:0 -14px 10px!important;padding:8px 52px 6px 10px!important;display:block!important}
@@ -6195,7 +6200,10 @@ function syncPjw(){const pb=document.getElementById('pbox');if(!pb||pb.hidden)re
 #panel.menuv2 h2 > button,#panel.menuv2 h2 .x{position:absolute!important;right:8px;top:12px}
 body.menuopen #pad{visibility:hidden}
 body.menuopen #panel{position:fixed!important;top:var(--ptop,90px)!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;max-height:none!important;z-index:50}
-#panel.menuv2 h2 .tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+#panel.menuv2 h2 .tabs{flex-wrap:wrap!important;overflow:visible}
+#panel.menuv2 .tab{height:46px!important}
+#panel.menuv2 .pbtn.px{z-index:7}
+@media (max-height:480px){#panel.menuv2 h2 .tabs{flex-wrap:nowrap!important;gap:2px!important}#panel.menuv2 .tab{flex:1 1 0!important;min-width:0!important;width:auto!important;height:42px!important;font-size:10px!important}#panel.menuv2 .tab svg{width:18px!important;height:18px!important}#panel.menuv2 .mtitle{display:none}}
 @media (max-width:440px){#panel.menuv2{width:calc(100% - 12px)!important}}`;document.head.appendChild(st);})();
 {const _tpM=togglePanel;togglePanel=function(kind,arg,keep){const r=_tpM.apply(this,arguments);const p=document.getElementById('panel');if(!p)return r;
   const isMenu=!p.hidden&&kind==='menu';{const sg=document.getElementById('stage');if(sg)document.body.style.setProperty('--ptop',(sg.getBoundingClientRect().top+6)+'px');}p.classList.toggle('menuv2',isMenu);document.body.classList.toggle('menuopen',!p.hidden);
@@ -7019,7 +7027,7 @@ function storyMarks(){const out=[];for(const e of storyToday())if(e.t==='s'&&S.s
   return out;}
 function checkStory(){
   if(D||busy||MG)return;
-  if(S.queue.length){const k=S.queue.shift();startDialog(null,susScene(k));return;}
+  if(S.queue.length){evHold();const k=S.queue.shift();startDialog(null,susScene(k));return;}
   if(S.pendEnd){S.pendEnd=0;return;}
   if(S.wed&&!S.wed.done&&S.wed.day===S.day){const h=S.min/60;if(h>=9&&h<17&&S.area==='annex'&&roomAt(...tileOf(P))==='ballroom')return runWedding();}
   {const f=festToday();if(f&&!festDone(f)){const h=S.min/60;if(h>=f.from&&h<f.to&&S.area===f.area&&f.loc.includes(roomAt(...tileOf(P))))return runFest(f);}}
@@ -7028,7 +7036,7 @@ function checkStory(){
     if(e.after&&S.story[e.after]!=='done')continue;
     const h=S.min/60;
     if(h>e.to){S.story[e.id]='missed';if(e.minor)continue;const m=e.miss&&e.miss();logEv(`${e.title} (놓침)`,null);if(m&&m.length)startDialog(null,m);return;}
-    if(h>=e.from&&S.area===LOC_AREA[e.loc[0]]&&e.loc.includes(roomAt(...tileOf({x:P.x,y:P.y})))){S.story[e.id]='done';logEv(e.title,'s:'+e.id);if(e.fx)e.fx();
+    if(h>=e.from&&S.area===LOC_AREA[e.loc[0]]&&e.loc.includes(roomAt(...tileOf({x:P.x,y:P.y})))){evHold();S.story[e.id]='done';logEv(e.title,'s:'+e.id);if(e.fx)e.fx();
       if(e.id==='final')return endingScene();playScene({title:e.title.replace(/ \(오리지널\)/,''),sub:e.ch?`원작 ${e.ch}`:e.minor?'작은 이벤트':e.orig?'오리지널':''},null,e.run());return;}
   }
 }
@@ -7451,6 +7459,7 @@ function loop(t){
     if(P.moving){P.anim+=dt;if(run){P.dustT=(P.dustT||0)-dt;if(P.dustT<=0){P.dustT=.12;dustAt(P.x,P.y);}}}else{P.anim=0;}
     {const ft=tileOf(P),fr=S.forage&&S.forage[S.area];if(fr){const i=fr.findIndex(f=>f[0]===ft[0]&&f[1]===ft[1]);if(i>=0)pickForage(i);}}
     if(S.hunt){S.hunt.t-=dt;if(S.area==='town'){const ft=tileOf(P),i=S.hunt.eggs.findIndex(e=>e[0]===ft[0]&&e[1]===ft[1]);if(i>=0){S.hunt.eggs.splice(i,1);S.hunt.n++;toast(`알 <i>${S.hunt.n}개</i>`);}}if(S.hunt.t<=0||!S.hunt.eggs.length)endHunt();}
+    if(SCN){SCN=0;saveT=0;save();}
     updateNpcs(dt);walkTick(dt);checkAppt();hud();whereNow();checkStory();hintT-=dt;if(hintT<=0){hintT=.12;showHint(peekLabel());}
     saveT+=dt;if(saveT>8){saveT=0;save();}
   }

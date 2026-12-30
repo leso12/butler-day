@@ -52,7 +52,7 @@ function syncPjw(){const pb=document.getElementById('pbox');if(!pb||pb.hidden)re
 {const _sl=showLine;showLine=function(){const r=_sl.apply(this,arguments);try{syncPjw();}catch(e){}return r;};}
 /* 사람들 창·관계 카드 이름에 성 붙이기 */
 {const _tpF=togglePanel;togglePanel=function(){const r=_tpF.apply(this,arguments);const p=document.getElementById('panel');if(p&&!p.hidden){for(const nm of p.querySelectorAll('.rel .nm,.soc .nm')){for(const t of nm.childNodes){if(t.nodeType!==3)continue;const v=t.textContent.trim();const id=Object.keys(FULLNAME).find(k=>CH[k]&&CH[k].name===v);if(id&&id!=='erena')t.textContent=FULLNAME[id];}}}return r;};}
-/* 메뉴 개선: 탭 10개를 한 줄로(옆으로 밀기), 위에 고정 · 지금 탭 이름 표시 · 내용 칸 넓게 · 메뉴 열면 조이스틱 줄 숨겨 화면을 크게 */
+/* 메뉴 개선: 탭 10개가 한눈에(좁으면 두 줄), 위에 고정 · 지금 탭 이름 표시 · 내용 칸 넓게 · 메뉴 열면 조이스틱 줄 숨겨 화면을 크게 */
 (function(){const st=document.createElement('style');st.textContent=`
 #panel.menuv2{padding-top:0!important}
 #panel.menuv2 h2{position:sticky;top:0;z-index:5;background:#f4ead8;margin:0 -14px 10px!important;padding:8px 52px 6px 10px!important;display:block!important}
@@ -67,7 +67,10 @@ function syncPjw(){const pb=document.getElementById('pbox');if(!pb||pb.hidden)re
 #panel.menuv2 h2 > button,#panel.menuv2 h2 .x{position:absolute!important;right:8px;top:12px}
 body.menuopen #pad{visibility:hidden}
 body.menuopen #panel{position:fixed!important;top:var(--ptop,90px)!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;max-height:none!important;z-index:50}
-#panel.menuv2 h2 .tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+#panel.menuv2 h2 .tabs{flex-wrap:wrap!important;overflow:visible}
+#panel.menuv2 .tab{height:46px!important}
+#panel.menuv2 .pbtn.px{z-index:7}
+@media (max-height:480px){#panel.menuv2 h2 .tabs{flex-wrap:nowrap!important;gap:2px!important}#panel.menuv2 .tab{flex:1 1 0!important;min-width:0!important;width:auto!important;height:42px!important;font-size:10px!important}#panel.menuv2 .tab svg{width:18px!important;height:18px!important}#panel.menuv2 .mtitle{display:none}}
 @media (max-width:440px){#panel.menuv2{width:calc(100% - 12px)!important}}`;document.head.appendChild(st);})();
 {const _tpM=togglePanel;togglePanel=function(kind,arg,keep){const r=_tpM.apply(this,arguments);const p=document.getElementById('panel');if(!p)return r;
   const isMenu=!p.hidden&&kind==='menu';{const sg=document.getElementById('stage');if(sg)document.body.style.setProperty('--ptop',(sg.getBoundingClientRect().top+6)+'px');}p.classList.toggle('menuv2',isMenu);document.body.classList.toggle('menuopen',!p.hidden);
